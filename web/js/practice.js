@@ -92,14 +92,18 @@ export function openPractice(app, mode, id) {
         button.querySelector('b').textContent = `${next}×`;
       },
     };
-    view = (mode === 'shadow' ? shadowing : dictation)(root, video, controlsApi);
+    if (video.sentences.length) view = (mode === 'shadow' ? shadowing : dictation)(root, video, controlsApi);
+    else {
+      app.querySelector('.bar h1').textContent = 'Xem video';
+      root.work.innerHTML = '<p class="empty">Video này không có phụ đề tiếng Anh nên chỉ xem được, không luyện Shadowing hay chép chính tả.</p>';
+    }
 
     try {
       const created = await createPlayer(app.querySelector('.video-box > div'), id, { captions: false });
       if (disposed) return created.destroy();
       player = created;
       player.setRate(state.settings.rate);
-      player.onTick((time, playing) => view.tick?.(time, playing));
+      player.onTick((time, playing) => view?.tick?.(time, playing));
     } catch (error) {
       if (!disposed) app.querySelector('.video-box').innerHTML = `<p>${h(error.message)}</p>`;
     }

@@ -1,8 +1,8 @@
 // Lưu sẵn giao diện và dữ liệu đã tải để mở nhanh, mở được cả khi mất mạng.
-const CACHE = 'je-v1';
+const CACHE = 'je-v3';
 const SHELL = [
-  './', 'index.html', 'styles.css', 'config.js', 'manifest.webmanifest', 'icons/icon.svg',
-  'js/app.js', 'js/data.js', 'js/dictation.js', 'js/mic.js', 'js/player.js', 'js/practice.js',
+  './', 'index.html', 'styles.css', 'manifest.webmanifest', 'icons/icon.svg',
+  'js/app.js', 'js/data.js', 'js/dictation.js', 'js/importer.js', 'js/mic.js', 'js/player.js', 'js/practice.js',
   'js/settings.js', 'js/shadow.js', 'js/store.js', 'js/text.js', 'js/ui.js',
 ];
 

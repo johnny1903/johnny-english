@@ -182,3 +182,24 @@ section { content-visibility: auto; contain-intrinsic-size: auto 270px; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Thêm video */
+.wide { width: 100%; margin: 8px 0; }
+.sheet-card select, .panel select { font: inherit; color: inherit; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px; min-height: 44px; background: #fff; max-width: 100%; }
+.field-label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: .9rem; }
+.panel textarea { font: inherit; font-size: 16px; color: inherit; width: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; resize: vertical; margin: 8px 0; }
+.sheet-card .actions { display: flex; gap: 8px; }
+.sheet-card .actions button { flex: 1; }
+.checks { list-style: none; padding: 0; margin: 8px 0; }
+.checks li { display: flex; gap: 10px; align-items: flex-start; border-bottom: 1px solid var(--line); padding: 10px 0; }
+.checks input { width: 22px; height: 22px; flex: none; margin: 2px 0 0; accent-color: var(--blue); }
+.checks .info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.checks b { display: block; font-size: .92rem; }
+.checks small { display: block; color: var(--muted); }
+.checks small.ok { color: var(--ok); }
+.checks small.bad { color: var(--bad); }
+.checks select { margin-top: 6px; }
+.update-bar { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom)); background: #fff; padding: 8px 0; display: flex; gap: 8px; }
+.guide { background: var(--blue-soft); border-radius: 14px; padding: 12px 14px; margin-top: 12px; font-size: .9rem; }
+.guide b { color: var(--blue); }
+.guide ol { margin: 6px 0 0; padding-left: 20px; }

@@ -1,5 +1,29 @@
 // Các hàm xử lý chữ thuần tuý (dùng chung cho app và kiểm thử).
 
+const fold = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+// Đọc danh sách dán hàng loạt: mỗi dòng một link, dòng "# Tên chủ đề" để chia chủ đề.
+export function parseLinkList(text, topics) {
+  const items = new Map();
+  const invalid = [];
+  let topic = null;
+  for (const line of text.split('\n').map((l) => l.trim()).filter(Boolean)) {
+    if (line.startsWith('#')) {
+      const name = fold(line);
+      const match = topics.find((t) => fold(t.name) === name || fold(t.id) === name)
+        ?? (name.length >= 3 ? topics.find((t) => fold(t.name).includes(name)) : null);
+      topic = match?.id ?? null;
+      continue;
+    }
+    const ids = line.split(/[\s()\[\]<>"'`,|]+/).filter((part) => /youtu/i.test(part)).map(parseVideoId).filter(Boolean);
+    const bare = /^[\w-]{11}$/.test(line) && /[\d_-]/.test(line) ? line : null;
+    if (!ids.length && bare) ids.push(bare);
+    if (!ids.length && /https?:|youtu|www\./i.test(line)) invalid.push(line);
+    for (const id of ids) if (!items.has(id)) items.set(id, { id, topic });
+  }
+  return { items: [...items.values()], invalid };
+}
+
 export const normalize = (word) =>
   String(word).toLowerCase().replace(/[’‘]/g, "'").replace(/[^\p{L}\p{N}']/gu, '').replace(/^'+|'+$/g, '');
 

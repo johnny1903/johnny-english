@@ -1,8 +1,9 @@
 // Điều hướng và các trang: Trang chủ, Chủ đề, Của tôi, Cài đặt.
-import { loadIndex, loadVideo } from './data.js';
-import { state, lesson, lessonList, removeLesson, touch, cachedVideo } from './store.js';
-import { parseVideoId, formatTime, escapeHtml as h } from './text.js';
+import { loadIndex } from './data.js';
+import { state, lessonList, removeLesson } from './store.js';
+import { formatTime, escapeHtml as h } from './text.js';
 import { icon, openSheet, closeSheet, toast } from './ui.js';
+import { addLink, importPage } from './importer.js';
 import { applySettings, settingsForm, bindSettings } from './settings.js';
 import { openPractice } from './practice.js';
 
@@ -18,7 +19,9 @@ function card(video) {
     ? `<span class="badge done">${icon('check')} Đã xong</span>`
     : item?.saved
       ? `<span class="badge">${icon('bookmark')} Đang học</span>`
-      : '';
+      : video.noSubs
+        ? '<span class="badge">Chỉ xem</span>'
+        : '';
   return `<button class="card" data-video="${video.id}">
     <span class="thumb"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${video.id}/mqdefault.jpg">${badge}
     ${video.duration ? `<span class="time">${formatTime(video.duration)}</span>` : ''}</span>
@@ -47,7 +50,7 @@ async function homePage(current) {
     )
     .join('');
   app.querySelector('main').innerHTML =
-    rows || '<p class="empty">Chưa có video gợi ý. Hãy kiểm tra mạng rồi tải lại trang, hoặc bấm “Thêm link”.</p>';
+    rows || '<p class="empty">Chưa có video. Hãy kiểm tra mạng rồi tải lại trang.</p>';
 }
 
 async function topicPage(id, current) {
@@ -75,57 +78,30 @@ function libraryPage(filterId) {
 }
 
 function settingsPage() {
-  shell('settings', `<div class="panel">${settingsForm()}<p class="hint">Tiến độ học được lưu ngay trên thiết bị này.</p></div>`);
+  shell('settings', `<div class="panel"><a class="primary wide" href="#/import">${icon('plus')} Dán link hàng loạt</a>${settingsForm()}<p class="hint">Tiến độ học được lưu ngay trên thiết bị này.</p></div>`);
   bindSettings(app.querySelector('.panel'));
 }
 
 function chooseMode(id) {
   const video = known.get(id) ?? state.lessons[id] ?? { id };
   const saved = state.lessons[id];
+  if (video.noSubs) return void (location.hash = `#/practice/shadow/${id}`);
   const resume = (mode) => (saved?.saved && saved.mode === mode ? '<em>Tiếp tục chỗ đang dở</em>' : '');
   openSheet(`<h2>Chọn chế độ luyện tập</h2><p class="sheet-sub">${h(video.title || '')}</p>
     <a class="mode" href="#/practice/shadow/${id}" data-close>${icon('mic')}<span><b>Luyện Shadowing</b>Nghe, đọc theo từng câu và xem từ nào nói chưa đúng.${resume('shadow')}</span></a>
     <a class="mode" href="#/practice/dictation/${id}" data-close>${icon('text')}<span><b>Nghe chép chính tả</b>Nghe và gõ các từ còn thiếu.${resume('dictation')}</span></a>`);
 }
 
-function addLink() {
-  openSheet(
-    `<h2>Thêm video YouTube</h2>
-    <form><input name="url" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" aria-label="Link YouTube" required autocomplete="off">
-    <p class="form-error" role="alert"></p><button class="primary">Lấy phụ đề và luyện tập</button></form>`,
-    (card) => {
-      const form = card.querySelector('form');
-      const error = form.querySelector('.form-error');
-      const button = form.querySelector('button');
-      form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        const id = parseVideoId(form.url.value);
-        if (!id) return void (error.textContent = 'Link này không phải video YouTube.');
-        button.disabled = true;
-        button.textContent = 'Đang lấy phụ đề…';
-        error.textContent = '';
-        try {
-          const video = await loadVideo(id);
-          const item = lesson(video);
-          item.added = true;
-          touch(item);
-          if (!form.isConnected) return;
-          known.set(id, video);
-          chooseMode(id);
-        } catch (problem) {
-          error.textContent = problem.message;
-          button.disabled = false;
-          button.textContent = 'Thử lại';
-        }
-      });
-    },
-  );
-}
-
 app.addEventListener('click', (event) => {
   const video = event.target.closest('[data-video]');
   if (video) return chooseMode(video.dataset.video);
-  if (event.target.closest('[data-add]')) return addLink();
+  if (event.target.closest('[data-add]')) {
+    return addLink((video) => {
+      known.set(video.id, video);
+      render();
+      chooseMode(video.id);
+    });
+  }
   const remove = event.target.closest('[data-remove]');
   if (remove) {
     const title = state.lessons[remove.dataset.remove]?.title ?? '';
@@ -147,6 +123,10 @@ function render() {
   else if (page === 'topic') topicPage(first, current);
   else if (page === 'library') libraryPage(first);
   else if (page === 'settings') settingsPage();
+  else if (page === 'import') {
+    shell('settings', '');
+    leave = importPage(app.querySelector('main'));
+  }
   else homePage(current);
 }
 

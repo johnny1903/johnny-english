@@ -5,7 +5,6 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs --open",
-    "update": "node scripts/update-videos.mjs",
-    "test": "node --test"
+    "test": "node --test test/app.test.mjs"
   }
 }

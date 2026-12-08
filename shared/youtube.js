@@ -1,4 +1,4 @@
-// Truy cập YouTube phía máy chủ (Node hoặc Cloudflare Worker). Chỉ dùng fetch, không cần thư viện.
+// Truy cập YouTube phía máy chủ (Node). Chỉ dùng fetch, không cần thư viện.
 
 const API = 'https://www.youtube.com/youtubei/v1/';
 const WEB = { client: { clientName: 'WEB', clientVersion: '2.20250101.00.00', hl: 'en', gl: 'US' } };
@@ -136,9 +136,12 @@ export async function getVideo(id) {
         continue;
       }
       if (status.playableInEmbed === false) throw new YouTubeError('no_embed', 'Chủ video không cho phép phát trong ứng dụng khác');
+      const details = player.videoDetails ?? {};
+      const info = { title: details.title ?? id, channel: details.author ?? '', duration: Number(details.lengthSeconds ?? 0) };
+      const noCaptions = (message) => Object.assign(new YouTubeError('no_captions', message), { info });
       const track = pickTrack(player.captions?.playerCaptionsTracklistRenderer?.captionTracks);
       if (!track) {
-        failure = new YouTubeError('no_captions', 'Video này không có phụ đề tiếng Anh');
+        failure = noCaptions('Video này không có phụ đề tiếng Anh');
         continue;
       }
       const url = new URL(track.baseUrl);
@@ -146,13 +149,10 @@ export async function getVideo(id) {
       const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
       if (!res.ok) throw new YouTubeError('blocked', 'YouTube đang tạm chặn việc lấy phụ đề. Hãy thử lại sau ít phút.');
       const sentences = buildSentences(toWords(await res.json()));
-      if (!sentences.length) throw new YouTubeError('no_captions', 'Phụ đề của video này đang trống');
-      const details = player.videoDetails ?? {};
+      if (!sentences.length) throw noCaptions('Phụ đề của video này đang trống');
       return {
         id,
-        title: details.title ?? id,
-        channel: details.author ?? '',
-        duration: Number(details.lengthSeconds ?? 0),
+        ...info,
         auto: track.kind === 'asr',
         sentences,
       };
