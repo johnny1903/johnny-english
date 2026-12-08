@@ -1,0 +1,13 @@
+[
+  { "id": "ted", "name": "TED Talk", "channels": ["TED", "TEDx Talks"], "queries": ["TED talk short 4 minutes", "TED 3 minute talk"] },
+  { "id": "teded", "name": "TED-Ed", "channels": ["TED-Ed"], "queries": ["TED-Ed riddle", "TED-Ed why do we", "TED-Ed history explained"] },
+  { "id": "cartoon", "name": "Hoạt hình", "channels": ["Cartoon Network", "Pixar", "Disney Channel", "Nickelodeon", "We Bare Bears", "Peppa Pig - Official Channel"], "queries": ["Cartoon Network Gumball funny scene", "We Bare Bears clip", "Peppa Pig full episode english"] },
+  { "id": "comedy", "name": "Talk show & Hài kịch", "channels": ["The Tonight Show Starring Jimmy Fallon", "The Graham Norton Show", "Jimmy Kimmel Live", "Dry Bar Comedy"], "queries": ["Graham Norton Show funny story clip", "Jimmy Fallon interview clip", "Dry Bar Comedy short clip"] },
+  { "id": "food", "name": "Ẩm thực", "channels": ["Tasty", "Gordon Ramsay", "Insider Food", "Bon Appétit"], "queries": ["Gordon Ramsay quick recipe", "easy recipe cooking tutorial english", "street food explained short"] },
+  { "id": "hse", "name": "HSE - An toàn lao động", "channels": [], "queries": ["workplace safety training short video", "HSE toolbox talk english", "occupational health and safety animation"] },
+  { "id": "podcast", "name": "Podcast", "channels": [], "queries": ["english podcast clip short conversation", "podcast clip advice 4 minutes", "BBC 6 Minute English"] },
+  { "id": "tech", "name": "Công nghệ", "channels": ["The Verge", "CNET", "Marques Brownlee", "TechCrunch"], "queries": ["new technology explained short", "tech review short The Verge", "how AI works explained 4 minutes"] },
+  { "id": "trailer", "name": "Trailer phim", "channels": ["Universal Pictures", "Warner Bros.", "Marvel Entertainment", "Pixar", "Netflix", "Sony Pictures Entertainment"], "queries": ["official movie trailer", "Pixar official trailer", "Marvel official trailer"] },
+  { "id": "science", "name": "Khoa học", "channels": ["SciShow", "National Geographic", "NASA", "Kurzgesagt – In a Nutshell", "MinuteEarth", "MinutePhysics"], "queries": ["MinuteEarth science", "science explained 4 minutes", "National Geographic 101"] },
+  { "id": "interview", "name": "Mẹo phỏng vấn", "channels": ["Indeed", "Jeff Su", "CareerVidz"], "queries": ["job interview tips english", "Indeed interview question how to answer", "tell me about yourself interview answer"] }
+]
